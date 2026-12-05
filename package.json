@@ -71,7 +71,7 @@
     "lint-staged": "17.6.3",
     "oxlint": "1.95.0",
     "prettier": "3.10.1",
-    "tsdown": "0.23.7",
+    "tsdown": "0.23.8",
     "tsx": "4.23.15",
     "typescript": "7.0.2"
   },
