@@ -68,7 +68,7 @@
     "@philihp/prettier-config": "1.0.0",
     "@tsconfig/recommended": "1.0.14",
     "husky": "9.1.7",
-    "lint-staged": "17.6.3",
+    "lint-staged": "17.7.0",
     "oxlint": "1.96.0",
     "prettier": "3.10.2",
     "tsdown": "0.23.8",
