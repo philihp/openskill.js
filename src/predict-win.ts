@@ -1,6 +1,6 @@
-import { reduce } from 'ramda'
+import { reduce, sum } from 'ramda'
 import constants from './constants'
-import util from './util'
+import util, { TeamRating } from './util'
 import { phiMajor } from './statistics'
 import { Options, Team } from './types'
 
@@ -15,11 +15,48 @@ function* upperTrianglePairs(n: number): Generator<[number, number]> {
   }
 }
 
+// The probability that team A does better than team B, as in openskill.py
+// 6.0.1 and later. β adds 2·β² to the variance of each comparison of two
+// teams, for any number of teams in the game.
+const pairwiseWin =
+  (twoBetaSq: number) =>
+  ([muA, sigmaSqA]: TeamRating, [muB, sigmaSqB]: TeamRating): number =>
+    phiMajor((muA - muB) / Math.sqrt(twoBetaSq + sigmaSqA + sigmaSqB))
+
+/**
+ * The win probabilities of openskill.py's `predict_rank`, with the same
+ * sequence of operations. Each team gets the mean of its win probabilities
+ * against all other teams. Then the values are divided by their sum. Each
+ * ordered pair is calculated by itself, so teams with equal ratings get equal
+ * probabilities. `predictRank` uses this for any number of teams.
+ */
+export const pairwiseWinProbabilities = (teamRatings: TeamRating[], twoBetaSq: number): number[] => {
+  const win = pairwiseWin(twoBetaSq)
+  const opponents = teamRatings.length - 1
+  const wins = teamRatings.map(
+    (a, i) => teamRatings.reduce((acc, b, j) => (i === j ? acc : acc + win(a, b)), 0) / opponents
+  )
+  const total = sum(wins)
+  return wins.map((w) => w / total)
+}
+
+// openskill.py's predict_win. It has a short path for two teams.
+const pairwisePredictWin = (teamRatings: TeamRating[], twoBetaSq: number): number[] => {
+  if (teamRatings.length !== 2) return pairwiseWinProbabilities(teamRatings, twoBetaSq)
+  const [a, b] = teamRatings
+  const p = pairwiseWin(twoBetaSq)(a, b)
+  return [p, 1 - p]
+}
+
 const predictWin = (teams: Team[], options: Options = {}): number[] => {
   const { teamRating } = util(options)
-  const { BETASQ } = constants(options)
+  const { BETASQ, TWOBETASQ, PAIRWISE_BETA } = constants(options)
 
   const teamRatings = teamRating(teams)
+  if (PAIRWISE_BETA) return pairwisePredictWin(teamRatings, TWOBETASQ)
+
+  // without pairwiseBeta, keep the 5.x results: one β² for each team in the
+  // game, and half of the comparisons.
   const n = teams.length
   const denom = (n * (n - 1)) / 2
 

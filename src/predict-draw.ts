@@ -6,11 +6,17 @@ import { Options, Team } from './types'
 
 const predictDraw = (teams: Team[], options: Options = {}): number => {
   const { teamRating } = util(options)
-  const { BETASQ, BETA } = constants(options)
+  const { BETASQ, TWOBETASQ, BETA, PAIRWISE_BETA } = constants(options)
 
   const totalPlayerCount = reduce((acc: number, t: Team) => acc + t.length, 0, teams)
   const drawProbability = 1 / totalPlayerCount
   const drawMargin = Math.sqrt(totalPlayerCount) * BETA * phiMajorInverse((1 + drawProbability) / 2)
+
+  // the variance that beta adds to one comparison of two teams. With
+  // pairwiseBeta it is 2·β², as in openskill.py 6.0.1 and later. Without it,
+  // keep the 5.x value of one β² for each player in the game. The draw margin
+  // uses the player count in the two cases, as openskill.py does.
+  const betaVariance = PAIRWISE_BETA ? TWOBETASQ : totalPlayerCount * BETASQ
 
   const teamRatings = map<Team, TeamRating>((team) => head<TeamRating>(teamRating([team]))!, teams)
 
@@ -23,7 +29,7 @@ const predictDraw = (teams: Team[], options: Options = {}): number => {
     (acc: { total: number; count: number }, [i, j]: number[]) => {
       const [muA, sigmaSqA] = teamRatings[i]
       const [muB, sigmaSqB] = teamRatings[j]
-      const sharedDenom = Math.sqrt(totalPlayerCount * BETASQ + sigmaSqA + sigmaSqB)
+      const sharedDenom = Math.sqrt(betaVariance + sigmaSqA + sigmaSqB)
       acc.total += phiMajor((drawMargin - muA + muB) / sharedDenom) - phiMajor((muB - muA - drawMargin) / sharedDenom)
       acc.count += 1
       return acc

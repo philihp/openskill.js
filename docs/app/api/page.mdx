@@ -246,6 +246,17 @@ All three predictors accept the same hyperparameter options as `rate`
 (`mu`, `sigma`, `beta`, `balance`, …) so predictions stay consistent with
 however you rate.
 
+Set `pairwiseBeta: true` to get the same results as openskill.py 6.0.1 and
+later. Each comparison of two teams then uses `2 * beta ** 2`. Without it,
+`predictWin` and `predictRank` use one `beta ** 2` for each team in the game,
+and `predictDraw` uses one for each player, as in 5.x. The next major version
+will make `pairwiseBeta: true` the default. See
+[Predictions](/predictions#match-openskillpy-with-pairwisebeta).
+
+```js
+predictWin(teams, { pairwiseBeta: true })
+```
+
 ## Selecting a model
 
 ```js
