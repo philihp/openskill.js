@@ -54,4 +54,12 @@ export type Options = {
   balance?: boolean
   kappa?: number
   windowSize?: number
+  /**
+   * For `predictWin`, `predictDraw` and `predictRank`. When `true`, each
+   * comparison of two teams uses `2 * beta ** 2`, as openskill.py does. When
+   * `false` or not set, `predictWin` and `predictRank` use one `beta ** 2` for
+   * each team in the game, and `predictDraw` uses one for each player, as in
+   * 5.x. The next major version will use `true` as the default.
+   */
+  pairwiseBeta?: boolean
 }

@@ -53,3 +53,41 @@ const c1 = rating({ mu: 20, sigma: 8 })
 predictRank([[a1], [b1], [c1]])
 // [[2, 0.3276...], [1, 0.4867...], [3, 0.1855...]]
 ```
+
+## Match openskill.py with `pairwiseBeta`
+
+Set `pairwiseBeta: true` to get the same predictions as
+[openskill.py](https://github.com/vivekjoshy/openskill.py) 6.0.1 and later.
+
+Each predictor compares the teams in pairs. `beta` adds variance to each
+comparison. With `pairwiseBeta`, each comparison of two teams gets
+`2 * beta ** 2`, for any number of teams in the game. Without it,
+`predictWin` and `predictRank` use one `beta ** 2` for each team in the game,
+and `predictDraw` uses one for each player. The two methods give the same
+result when `predictWin` gets two teams, and when `predictDraw` gets two
+players. For larger games, the default method makes the favorite look weaker
+than openskill.py does.
+
+```js
+const teams = [[a1], [b1], [c1]]
+
+predictWin(teams)
+// [0.3276..., 0.4867..., 0.1855...]
+
+predictWin(teams, { pairwiseBeta: true })
+// [0.3266..., 0.4952..., 0.1780...]
+
+predictDraw(teams)
+// 0.1671...
+
+predictDraw(teams, { pairwiseBeta: true })
+// 0.1735...
+```
+
+With `pairwiseBeta`, teams with equal ratings also get the same placement
+from `predictRank`. Without it, their probabilities can differ in the last
+digit, and then they get different placements.
+
+The default does not change in 5.x, so that your results stay the same. The
+next major version of openskill.js will use `pairwiseBeta: true` as the
+default.

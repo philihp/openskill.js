@@ -152,4 +152,13 @@ describe('constants', () => {
       expect(constants({ windowSize: -1.5 }).WINDOW_SIZE).toBe(-1)
     })
   })
+
+  describe('pairwiseBeta', () => {
+    it('defaults to false, which keeps the 5.x predictions', () => {
+      expect(constants({}).PAIRWISE_BETA).toBe(false)
+    })
+    it('accepts pairwiseBeta override', () => {
+      expect(constants({ pairwiseBeta: true }).PAIRWISE_BETA).toBe(true)
+    })
+  })
 })

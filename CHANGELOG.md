@@ -17,6 +17,17 @@
     as the number of teams.
 
   If you do not set `margin`, or set it to 0, the results do not change.
+- Adds the opt-in `pairwiseBeta` option to `predictWin`, `predictDraw` and
+  `predictRank`. When you set `pairwiseBeta: true`, each comparison of two
+  teams uses `2 * beta ** 2`, as openskill.py does since 6.0.1, and the
+  results agree with openskill.py 6.2.0 to 14 decimal places. When you do not
+  set it, `predictWin` and `predictRank` use one `beta ** 2` for each team in
+  the game, and `predictDraw` uses one for each player, as before, so default
+  outputs do not change. The two methods give the same result for
+  `predictWin` with two teams and for `predictDraw` with two players. With
+  `pairwiseBeta`, teams with equal ratings also get the same placement from
+  `predictRank`. **The next major version will make `pairwiseBeta: true` the
+  default.**
 
 ## v5.1.0
 
