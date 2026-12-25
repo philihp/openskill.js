@@ -70,9 +70,10 @@ Two options describe the players of a team, and they are easy to confuse:
   the result: the team is equally strong, and only the size of each player's
   update changes.
 
-After a loss, they do the opposite. A player with a small `present` loses
-less, because they were there for less of the match. A player with a small
-`weight` loses more, because they contributed less than their teammates.
+After a loss, they do the opposite. A player with a low `present` loses less,
+because they were there for less of the match. A player with a low `weight`
+loses more, because the results of the game have a higher weight on their
+rating.
 
 ## Partial play with `present`
 
