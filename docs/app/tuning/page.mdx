@@ -5,7 +5,7 @@ import { ModelsFigure } from '@/components/figures'
 `rate` and `ordinal` accept options that change how a result moves the
 ratings. Every option has a default that matches
 [openskill.py](https://github.com/vivekjoshy/openskill.py), so you can start
-with none. These pages show what each option does. The library itself
+with none. `present` is not in openskill.py. These pages show what each option does. The library itself
 computes every graph, and each page has sliders, so you can try a value
 before you use it.
 
@@ -21,7 +21,8 @@ before you use it.
 | [`kappa`](/tuning/epsilon)                                                      | `0.0001`       | every model            | A floor for the shrink of `sigma`.                                     |
 | [`z`](/tuning/ordinal), [`alpha`](/tuning/ordinal), [`target`](/tuning/ordinal) | `3`, `1`, `0`  | `ordinal`, `balance`   | How careful the ordinal is, and its scale and offset.                  |
 | [`balance`](/tuning/balance)                                                    | `false`        | every model            | Counts weaker teammates more in the team rating.                       |
-| [`weight`](/tuning/weight), [`weightBounds`](/tuning/weight)                    | none, `[1, 2]` | every model            | Partial play.                                                          |
+| [`weight`](/tuning/weight), [`weightBounds`](/tuning/weight)                    | none, `[1, 2]` | every model            | Scales how much each player's rating moves.                            |
+| [`present`](/tuning/present)                                                    | none           | every model            | Partial play: the part of the match that each player played.           |
 | [`margin`](/tuning/margin)                                                      | none           | every model            | Makes the size of a win matter.                                        |
 | [`windowSize`](/tuning/window-size)                                             | none           | partial-pairing models | How many neighbours each team is compared with.                        |
 | [`gamma`](/tuning/gamma)                                                        | `sigma / c`    | every model            | How fast `sigma` shrinks.                                              |

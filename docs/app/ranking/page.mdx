@@ -59,11 +59,32 @@ const [[a2], [b2]] = rate(
 )
 ```
 
-## Partial play with `weight`
+## Partial play with `present`
 
-If a player only participated for part of a match — or you track a
-contribution metric like time played or objectives captured — pass `weight`,
-shaped like `teams`, to scale each player's update.
+If a player was only in a part of the match, pass `present`, shaped like
+`teams`. Use 1 for the full match, 0.5 for half of it, and 0 for a player who
+was not there. The team is then as strong as the players who were present,
+and each player's rating moves to match. See [`present`](/tuning/present).
+
+```js
+const [[a2, b2], [c2, d2]] = rate(
+  [
+    [a1, b1],
+    [c1, d1],
+  ],
+  {
+    present: [
+      [1, 0.5], // b1 only played half the match
+      [1, 1],
+    ],
+  }
+)
+```
+
+## Contribution with `weight`
+
+If you track a contribution metric, like damage dealt or objectives
+captured, pass `weight`, shaped like `teams`, to scale each player's update.
 
 ```js
 const [[a2, b2], [c2, d2]] = rate(
@@ -73,8 +94,8 @@ const [[a2, b2], [c2, d2]] = rate(
   ],
   {
     weight: [
-      [1, 0.5], // b1 only played half the match
-      [1, 1],
+      [300, 150], // a1 captured twice as many objectives
+      [200, 200],
     ],
   }
 )

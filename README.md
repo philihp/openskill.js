@@ -124,6 +124,21 @@ Ties should have either equivalent rank or score.
 ]
 ```
 
+### Partial Play
+
+If a player was only in a part of the match, use `present`. It has the same shape as the teams. Use 1 for the full match, 0.5 for half of it, and 0 for a player who was not there.
+
+```js
+> rate([[a1, a2], [b1, b2]], {
+    present: [
+      [1, 0.5], // a2 played half of the match
+      [1, 1],
+    ],
+  })
+```
+
+This uses the weighted team strength of [Hua & Weng (2026)](https://arxiv.org/abs/2612.04891).
+
 ### Predicting Winners
 
 For a given match of any number of teams, using `predictWin` you can find a relative

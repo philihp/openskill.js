@@ -40,6 +40,7 @@ rate(
     margin?: number
     weight?: number[][]
     weightBounds?: [number, number] | null
+    present?: number[][]
     tau?: number
     limitSigma?: boolean
     balance?: boolean
@@ -112,12 +113,37 @@ rate(
 )
 ```
 
-### With partial-play weights
+### With partial play
+
+`present` is the part of the match that each player played, from 0 to 1. It's
+shaped like `teams`: one number per player. It changes the strength of the
+team, and also how much each player's rating moves. See
+[`present`](/tuning/present).
+
+```js
+rate(
+  [
+    [a1, a2],
+    [b1, b2],
+  ],
+  {
+    present: [
+      [1, 0.5], // a2 only played half the game
+      [1, 1],
+    ],
+  }
+)
+```
+
+`rate` throws an error if a value is not from 0 to 1, if the shape is not the
+shape of `teams`, if a team has no player who was present, or if `balance` is
+also set.
+
+### With contribution weights
 
 `weight` scales each player's rating update by their contribution to the
-match — useful when a player only played part of a game, or you have a
-per-player contribution metric (damage dealt, objectives captured, minutes
-played). It's shaped like `teams`: one number per player.
+match — useful when you have a per-player contribution metric (damage dealt,
+objectives captured). It's shaped like `teams`: one number per player.
 
 ```js
 rate(
@@ -127,8 +153,8 @@ rate(
   ],
   {
     weight: [
-      [1, 0.5], // a2 only played half the game
-      [1, 1],
+      [300, 150], // a1 dealt twice the damage
+      [200, 200],
     ],
   }
 )

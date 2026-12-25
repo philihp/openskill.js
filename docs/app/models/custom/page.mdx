@@ -28,18 +28,24 @@ must only change the ratings for one game.
 Before `rate` calls the model, it does these steps:
 
 1. It adds [`tau`](/tuning/tau) to the `sigma` of each player.
-2. It sorts the teams by rank. The first team has the best rank.
-3. It sorts `options.rank` in the same order. Equal values are ties.
-4. It normalizes `options.weight` and sorts it in the same order.
+2. It applies [`present`](/tuning/present), if you set it. It multiplies the
+   `mu` and the `sigma` of each player by the part of the match that they
+   played.
+3. It sorts the teams by rank. The first team has the best rank.
+4. It sorts `options.rank` in the same order. Equal values are ties.
+5. It normalizes `options.weight` and sorts it in the same order.
 
-All other options go to the model without a change. Thus, your model can
+`present` does not go to the model. All other options go to the model without a change. Thus, your model can
 read `beta`, `gamma`, `epsilon` and your own values from `options`.
 
 After the model returns, `rate` does these steps:
 
 1. It puts the teams back in the order that you gave them.
-2. It applies [`margin`](/tuning/margin), if you set `score` and `margin`.
+2. It divides `mu` and `sigma` by `present`, if you set it.
 3. It applies `limitSigma`, if you set it.
+
+`rate` does not apply [`margin`](/tuning/margin). It sorts `options.score` in
+the same order as the teams, and the model uses it with `options.margin`.
 
 Teams can have different sizes. For example, one player can play against a
 team of three. The model must return one team for each team that it gets, in
@@ -126,6 +132,8 @@ rate([[a], [b], [c]], { model: elo, rank: [2, 1, 3] })
 
 - Give a default for each option that you read. A model can get an empty
   `options` object.
-- Use `options.weight[i][j]` if your model must support partial play.
+- Use `options.weight[i][j]` if your model must support `weight`.
+- Your model supports `present` with no change, if it adds the `mu` and the
+  `sigma ** 2` of the players on a team.
 - The [`predictWin`](/predictions), `predictDraw` and `predictRank` functions
   do not use the model. They always use the built-in prediction.

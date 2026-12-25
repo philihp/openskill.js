@@ -149,6 +149,20 @@ export const sigmaAfterOneGame = (gammaScale: number, options: Options = {}): nu
 export const weightedTeamDeltas = (weights: [number, number], options: Options = {}): number[] =>
   teamWinDeltas([rating(), rating()], [rating(), rating()], { ...options, weight: [weights, [1, 1]] })
 
+/**
+ * Two default players, present for the given parts of the match, meet two
+ * default players who play all of it. Returns the ratings of the first team.
+ */
+export const presentTeamAfter = (present: [number, number], outcome: 'win' | 'loss'): Rating[] =>
+  rate([[rating(), rating()], [rating(), rating()]], {
+    present: [present, [1, 1]],
+    rank: outcome === 'win' ? [1, 2] : [2, 1],
+  })[0]
+
+/** The chance that the first team of `presentTeamAfter` wins. */
+export const presentWinChance = (present: [number, number]): number =>
+  predictWin([[rating(), rating()], [rating(), rating()]], { present: [present, [1, 1]] })[0]
+
 // --- scores ----------------------------------------------------------------
 
 /** The rating gap of the margin graphs. The margin has no effect on equal players. */

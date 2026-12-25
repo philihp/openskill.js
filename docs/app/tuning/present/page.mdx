@@ -1,0 +1,100 @@
+import { PresentFigure } from '@/components/figures'
+import { PresentExplorer } from '@/components/explorers/present'
+
+# `present`
+
+`present` is the part of the match that each player played. Use 1 for the
+full match, 0.5 for half of it, and 0 for a player who was not there.
+Default: every player counts as 1. It applies to every model, and to
+[predictions](/predictions).
+
+```js
+rate(teams, {
+  present: [
+    [1, 0.5], // the second player played half the match
+    [1, 1],
+  ],
+})
+```
+
+## What it does
+
+`present` has the same shape as `teams`: one number per player. It has two
+effects:
+
+- **On the team.** The team is as strong as the players who were there. The
+  team `mu` is the sum of `present * mu`, and the team `sigma ** 2` is the sum
+  of `present ** 2 * sigma ** 2`. Thus, the model expects less from a team
+  that missed a player.
+- **On the player.** A player who was there for less of the match gets a
+  smaller change in `mu`, after a win and after a loss. The `sigma` of that
+  player also shrinks less, because the match told us less about them.
+
+A player with 0 keeps exactly the same rating. Not even [`tau`](/tuning/tau)
+applies.
+
+<PresentFigure />
+
+## Try it
+
+Move B to 0. The rating of B stops changing, and A gets the result of one
+player against two.
+
+<PresentExplorer />
+
+## Teams with different totals
+
+A player with `present: 0.5` and a `mu` of 25 adds 12.5 to the team. Thus, a
+player who is not there counts as a `mu` of 0, not as an average player. When
+one team played with fewer people, that is what you want. When a substitute
+came in, list the substitute as well:
+
+```js
+rate([[starter, substitute, teammate], [c, d]], {
+  present: [
+    [0.7, 0.3, 1], // the substitute played the last 30%
+    [1, 1],
+  ],
+})
+```
+
+The two teams then have the same total, 2, and the match is even.
+
+## `present` or `weight`
+
+|                             | `present`                        | [`weight`](/tuning/weight)              |
+| --------------------------- | -------------------------------- | --------------------------------------- |
+| What it says                | How much of the match they played | How much they contributed               |
+| Values                      | 0 to 1, used as they are         | Any scale, normalized into `[1, 2]`     |
+| Strength of the team        | Changes                          | Does not change                         |
+| A smaller value, after a win  | A smaller gain                 | A smaller gain                          |
+| A smaller value, after a loss | A smaller loss                 | A larger loss                           |
+| In openskill.py             | No                               | Yes                                     |
+
+You can use both at the same time.
+
+## Errors
+
+`rate` and the predictions throw an error, and do not guess, when:
+
+- A value is not a number from 0 to 1. If you have minutes, divide them by the
+  length of the match.
+- The shape of `present` is not the shape of `teams`.
+- A team has no player with more than 0. Leave that team out of the match.
+- [`balance`](/tuning/balance) is also set. `balance` has its own weights for
+  the players, and the two do not combine.
+
+## Where it comes from
+
+This is the weighted team strength of Hua and Weng (2026), [A general
+Bayesian two-stage rating system for inferring teams and individuals from
+paired comparisons](https://arxiv.org/abs/2612.04891), with `present` as the
+weight α. When the team changes by Ω in `mu` and by the factor 1 − Δ in
+`sigma ** 2`, each player gets:
+
+- `mu + (α * sigma ** 2 / teamSigmaSq) * Ω` (equation 14a)
+- `sigma ** 2 * (1 - (α ** 2 * sigma ** 2 / teamSigmaSq) * Δ)` (equation 16)
+
+The same weights also give the other team strengths in the paper. For the
+_average_ of a team, and not the sum, use `1 / team.length` for each player.
+The paper tested matches of two teams only.

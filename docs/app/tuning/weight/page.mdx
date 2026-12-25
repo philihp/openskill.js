@@ -3,7 +3,9 @@ import { WeightExplorer } from '@/components/explorers/weight'
 
 # `weight` and `weightBounds`
 
-`weight` scales each player's update by how much of the game they played.
+`weight` scales how much each player's rating moves. It does not change the
+strength of the team. For players who were only in a part of the match, use
+[`present`](/tuning/present) instead.
 Default: no weights. `weightBounds` is the range that the weights of a team
 are normalized into. Default: `[1, 2]`. Both apply to every model.
 
@@ -33,16 +35,18 @@ to see the raw weights.
 
 ## When to change them
 
-- Use `weight` for time played, or for a measure of contribution.
+- Use `weight` for a measure of contribution, such as damage or objectives.
+- Use [`present`](/tuning/present), not `weight`, for time played. On a losing
+  team, `weight` gives the largest loss to the player with the smallest
+  weight.
 - Keep the default bounds when your weights are on an arbitrary scale.
-- Set `weightBounds: null` when the weights have a meaning of their own, such
-  as the fraction of the game played. Then keep them near 1. A weight of 2
-  doubles a gain.
+- Set `weightBounds: null` when the weights have a meaning of their own. Then
+  keep them near 1. A weight of 2 doubles a gain. Do not use a weight of 0.
 
 ```js
 rate(teams, {
   weight: [
-    [1, 0.5], // the second player played half the game
+    [1.2, 0.8], // the first player contributed more
     [1, 1],
   ],
   weightBounds: null,

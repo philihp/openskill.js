@@ -18,6 +18,16 @@
 
   If you do not set `margin`, or set it to 0, the results do not change.
 
+- Adds the opt-in `present` option for partial play: the part of the match that
+  each player played, from 0 to 1, shaped like `teams`. It changes the strength
+  of the team, not only the update of the player, and a player with 0 keeps the
+  same rating. It works with every model, and with `predictWin`, `predictDraw`
+  and `predictRank`. This is the weighted team strength of Hua & Weng (2026),
+  [A general Bayesian two-stage rating system for inferring teams and
+  individuals from paired comparisons](https://arxiv.org/abs/2612.04891).
+  openskill.py does not have this option. `present` cannot be used together with
+  `balance`. If you do not set `present`, the results do not change.
+
 ## v5.1.0
 
 - The documentation is now at https://openskill.philihp.com/. New pages show
