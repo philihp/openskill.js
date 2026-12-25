@@ -1,6 +1,7 @@
 import { reduce } from 'ramda'
 import constants from './constants'
 import util from './util'
+import { presentTeams } from './present'
 import { phiMajor } from './statistics'
 import { Options, Team } from './types'
 
@@ -19,7 +20,7 @@ const predictWin = (teams: Team[], options: Options = {}): number[] => {
   const { teamRating } = util(options)
   const { BETASQ } = constants(options)
 
-  const teamRatings = teamRating(teams)
+  const teamRatings = teamRating(presentTeams(teams, options))
   const n = teams.length
   const denom = (n * (n - 1)) / 2
 

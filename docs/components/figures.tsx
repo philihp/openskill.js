@@ -26,6 +26,7 @@ import {
   scaledGamma,
   streak,
   unevenTeamDeltas,
+  presentTeamAfter,
   weightedTeamDeltas,
   winProbability,
   type ModelName,
@@ -267,6 +268,28 @@ export function WeightFigure() {
         series={series}
         xLabel="weight of player A"
         yLabel="change in mu of A"
+      />
+    </Figure>
+  )
+}
+
+export function PresentFigure() {
+  const parts = linspace(0, 1, 41)
+  const curve = (outcome: 'win' | 'loss', j: number): Point[] =>
+    parts.map((p) => [p, presentTeamAfter([1, p], outcome)[j].mu - MU])
+  const series: Series[] = [
+    { label: 'win, player B', points: curve('win', 1) },
+    { label: 'win, teammate A', points: curve('win', 0), dashed: true },
+    { label: 'loss, player B', points: curve('loss', 1) },
+    { label: 'loss, teammate A', points: curve('loss', 0), dashed: true },
+  ]
+  return (
+    <Figure caption="The change in mu after a 2v2 match between default players, against the part of the match that player B played. The other three players play the full match. A win with less of B is less expected, so A gains more.">
+      <Chart
+        title="Rating change of player B and of the teammate against the part of the match that B played"
+        series={series}
+        xLabel="present, for player B"
+        yLabel="change in mu"
       />
     </Figure>
   )

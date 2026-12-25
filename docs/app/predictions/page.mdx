@@ -3,7 +3,9 @@
 `openskill` exposes three prediction helpers in addition to `rate`. They take
 the same `teams` shape as `rate` and never mutate the inputs. Each also
 accepts the same hyperparameter options as `rate` (`mu`, `sigma`, `beta`,
-`balance`, …), so predictions stay consistent with however you rate.
+`balance`, …), so predictions stay consistent with however you rate. They
+also accept [`present`](/tuning/present), if you know who will miss a part of
+the match.
 
 ## `predictWin`
 

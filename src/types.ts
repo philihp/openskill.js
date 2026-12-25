@@ -46,6 +46,7 @@ export type Options = {
   score?: number[]
   weight?: number[][]
   weightBounds?: [number, number] | null
+  present?: number[][]
   tau?: number
   margin?: number
   alpha?: number
