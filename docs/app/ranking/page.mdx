@@ -70,10 +70,17 @@ Two options describe the players of a team, and they are easy to confuse:
   the result: the team is equally strong, and only the size of each player's
   update changes.
 
-After a loss, they do the opposite. A player with a low `present` loses less,
-because they were there for less of the match. A player with a low `weight`
-loses more, because the results of the game have a higher weight on their
-rating.
+After a win, they do the same, but after a loss they do the opposite. Each cell
+compares a player with a teammate who has the higher value:
+
+|                   | Win                                    | Loss                                       |
+| ----------------- | -------------------------------------- | ------------------------------------------ |
+| **Low `present`** | Gains less (+1.47, teammate +2.95)     | Loses less (−0.68, teammate −1.36)         |
+| **Low `weight`**  | Gains less (+1.96, teammate +3.93)     | Loses **more** (−1.96, teammate −0.98)     |
+
+The numbers are the changes in `mu` in a 2v2 match of default players. For
+`present`, the two players have 0.5 and 1. For `weight`, they have 1 and 2,
+which is what the default `weightBounds` gives for any two different weights.
 
 ## Partial play with `present`
 
