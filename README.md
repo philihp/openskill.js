@@ -126,7 +126,7 @@ Ties should have either equivalent rank or score.
 
 ### Partial Play
 
-If a player was only in a part of the match, use `present`. It has the same shape as the teams. Use 1 for the full match, 0.5 for half of it, and 0 for a player who was not there.
+If a player was only in a part of the match, use `present`. It has the same shape as the teams. Use 1 for the full match, 0.5 for half of it, and 0 for a player who was not there. The team is then only as strong as the players who were there.
 
 ```js
 > rate([[a1, a2], [b1, b2]], {
@@ -138,6 +138,8 @@ If a player was only in a part of the match, use `present`. It has the same shap
 ```
 
 This uses the weighted team strength of [Hua & Weng (2026)](https://arxiv.org/abs/2612.04891).
+
+`present` is not the same as `weight`. `present` says how much of the match a player played, and `weight` says how much credit a player gets for the result. Use `weight` for contribution, such as damage or objectives. It does not change the strength of the team. [Read more about the difference](https://openskill.philihp.com/tuning/present#present-or-weight).
 
 ### Predicting Winners
 

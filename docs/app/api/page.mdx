@@ -117,8 +117,9 @@ rate(
 
 `present` is the part of the match that each player played, from 0 to 1. It's
 shaped like `teams`: one number per player. It changes the strength of the
-team, and also how much each player's rating moves. See
-[`present`](/tuning/present).
+team, and also how much each player's rating moves. For the credit that each
+player gets for the result, use [`weight`](#with-contribution-weights)
+instead. See [`present`](/tuning/present).
 
 ```js
 rate(
@@ -143,7 +144,9 @@ also set.
 
 `weight` scales each player's rating update by their contribution to the
 match — useful when you have a per-player contribution metric (damage dealt,
-objectives captured). It's shaped like `teams`: one number per player.
+objectives captured). It's shaped like `teams`: one number per player. It does
+not change the strength of the team. For time played, use
+[`present`](#with-partial-play) instead. See [`weight`](/tuning/weight).
 
 ```js
 rate(

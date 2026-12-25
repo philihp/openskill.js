@@ -3,9 +3,14 @@ import { WeightExplorer } from '@/components/explorers/weight'
 
 # `weight` and `weightBounds`
 
-`weight` scales how much each player's rating moves. It does not change the
-strength of the team. For players who were only in a part of the match, use
-[`present`](/tuning/present) instead.
+`weight` says how much credit a player gets for the result.
+[`present`](/tuning/present) says how much of the match a player played.
+
+`weight` acts after the result. It scales how much each player's rating moves,
+and it does not change the strength of the team. For players who were only in
+a part of the match, use `present` instead. See
+[the comparison](/tuning/present#present-or-weight).
+
 Default: no weights. `weightBounds` is the range that the weights of a team
 are normalized into. Default: `[1, 2]`. Both apply to every model.
 

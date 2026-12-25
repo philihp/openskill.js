@@ -3,7 +3,14 @@ import { PresentExplorer } from '@/components/explorers/present'
 
 # `present`
 
-`present` is the part of the match that each player played. Use 1 for the
+`present` says how much of the match a player played.
+[`weight`](/tuning/weight) says how much credit a player gets for the result.
+
+`present` acts before the result: a team that missed a player is weaker, so
+the model expects less from it. For contribution, such as damage or
+objectives, use `weight` instead. See [the comparison](#present-or-weight).
+
+Use 1 for the
 full match, 0.5 for half of it, and 0 for a player who was not there.
 Default: every player counts as 1. It applies to every model, and to
 [predictions](/predictions).
@@ -66,6 +73,7 @@ The two teams then have the same total, 2, and the match is even.
 | --------------------------- | -------------------------------- | --------------------------------------- |
 | What it says                | How much of the match they played | How much they contributed               |
 | Values                      | 0 to 1, used as they are         | Any scale, normalized into `[1, 2]`     |
+| When it acts                | Before the result                | After the result                        |
 | Strength of the team        | Changes                          | Does not change                         |
 | A smaller value, after a win  | A smaller gain                 | A smaller gain                          |
 | A smaller value, after a loss | A smaller loss                 | A larger loss                           |

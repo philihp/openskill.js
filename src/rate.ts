@@ -28,8 +28,8 @@ const rate = <const T extends Teams>(teams: T, options: Options = {}): RateResul
   // if rank provided, use it, otherwise transition scores and use that
   const rank = options.rank ?? options.score?.map((points) => -points) ?? range(1, teams.length + 1)
 
-  // weights enable partial play: a player's rating update is scaled by their
-  // contribution to the team. By default each team's weights are normalized into
+  // weights give credit for the result: a player's rating update is scaled by
+  // their contribution to the team, and the strength of the team does not change. By default each team's weights are normalized into
   // WEIGHT_BOUNDS ([1, 2]), so only relative differences within a team matter —
   // matching openskill.py. Pass weightBounds: null to apply the raw weights as-is.
   const normalizedWeight =

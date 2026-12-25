@@ -21,7 +21,7 @@ before you use it.
 | [`kappa`](/tuning/epsilon)                                                      | `0.0001`       | every model            | A floor for the shrink of `sigma`.                                     |
 | [`z`](/tuning/ordinal), [`alpha`](/tuning/ordinal), [`target`](/tuning/ordinal) | `3`, `1`, `0`  | `ordinal`, `balance`   | How careful the ordinal is, and its scale and offset.                  |
 | [`balance`](/tuning/balance)                                                    | `false`        | every model            | Counts weaker teammates more in the team rating.                       |
-| [`weight`](/tuning/weight), [`weightBounds`](/tuning/weight)                    | none, `[1, 2]` | every model            | Scales how much each player's rating moves.                            |
+| [`weight`](/tuning/weight), [`weightBounds`](/tuning/weight)                    | none, `[1, 2]` | every model            | The credit that each player gets for the result.                       |
 | [`present`](/tuning/present)                                                    | none           | every model            | Partial play: the part of the match that each player played.           |
 | [`margin`](/tuning/margin)                                                      | none           | every model            | Makes the size of a win matter.                                        |
 | [`windowSize`](/tuning/window-size)                                             | none           | partial-pairing models | How many neighbours each team is compared with.                        |
