@@ -10,7 +10,9 @@ import { plackettLuce } from './models'
 
 const rate = <const T extends Teams>(teams: T, options: Options = {}): RateResult<T> => {
   const { LIMIT_SIGMA, TAU, WEIGHT_BOUNDS } = constants(options)
-  const { present, model = plackettLuce } = options
+  // rate applies present before and after the model, so the model must not see it
+  const { present, ...modelOptions } = options
+  const { model = plackettLuce } = modelOptions
   checkPresent(teams, options)
 
   // tau adds an additive dynamics factor that keeps sigma from dropping too low,
@@ -45,13 +47,11 @@ const rate = <const T extends Teams>(teams: T, options: Options = {}): RateResul
   const orderedWeight = normalizedWeight ? unwind(rank, normalizedWeight)[0] : undefined
   // with pairwiseMargin, the models use the scores, as openskill.py does, so
   // reorder them the same way. Without it, the model gets them as in 5.1.0.
-  const orderedScore = options.pairwiseMargin && options.score ? unwind(rank, options.score)[0] : options.score
+  const orderedScore = options.pairwiseMargin && options.score ? { score: unwind(rank, options.score)[0] } : {}
   const newRatings = model(orderedTeams, {
-    ...options,
-    // rate applies present before and after the model, so the model must not
-    present: undefined,
+    ...modelOptions,
+    ...orderedScore,
     rank: sortBy(identity, rank),
-    score: orderedScore,
     weight: orderedWeight,
   })
   let reorderedTeams = leaveMatch(teams, unwind(tenet, newRatings)[0], present)

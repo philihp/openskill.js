@@ -220,6 +220,21 @@ describe('present', () => {
     })
   })
 
+  it('gives a custom model only the options that 5.1.0 gave it', () => {
+    const keysSeen = (options: Parameters<typeof rate>[1]) => {
+      const seen: string[][] = []
+      const model: Model = (given, modelOptions = {}) => {
+        seen.push(Object.keys(modelOptions).sort())
+        return given
+      }
+      rate(teams, { ...options, model })
+      return seen
+    }
+    expect(keysSeen({})).toStrictEqual([['model', 'rank', 'weight']])
+    expect(keysSeen({ present })).toStrictEqual([['model', 'rank', 'weight']])
+    expect(keysSeen({ score: [1, 2, 3] })).toStrictEqual([['model', 'rank', 'score', 'weight']])
+  })
+
   describe('errors', () => {
     const game = [[rating(), rating()], [rating()]]
     const attempts = (options: Parameters<typeof rate>[1]) => [
