@@ -35,8 +35,9 @@ Before `rate` calls the model, it does these steps:
 4. It sorts `options.rank` in the same order. Equal values are ties.
 5. It normalizes `options.weight` and sorts it in the same order.
 
-`present` does not go to the model. All other options go to the model without a change. Thus, your model can
-read `beta`, `gamma`, `epsilon` and your own values from `options`.
+`present` and `model` do not go to the model, because only `rate` uses them.
+All other options go to the model without a change. Thus, your model can read
+`beta`, `gamma`, `epsilon` and your own values from `options`.
 
 After the model returns, `rate` does these steps:
 

@@ -9,9 +9,9 @@ import { plackettLuce } from './models'
 
 const rate = <const T extends Teams>(teams: T, options: Options = {}): RateResult<T> => {
   const { LIMIT_SIGMA, TAU, WEIGHT_BOUNDS } = constants(options)
-  // the models do not get present: rate applies it before and after the model
-  const { present, ...modelOptions } = options
-  const { model = plackettLuce } = options
+  // the model gets modelOptions, without the two options that only rate uses. It
+  // must not apply present again, and it does not need to know which model it is
+  const { present, model = plackettLuce, ...modelOptions } = options
   checkPresent(teams, options)
 
   // tau adds an additive dynamics factor that keeps sigma from dropping too low,

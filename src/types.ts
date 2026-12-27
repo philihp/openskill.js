@@ -46,6 +46,12 @@ export type Options = {
   score?: number[]
   weight?: number[][]
   weightBounds?: [number, number] | null
+  /**
+   * The part of the match that each player played, shaped like `teams`. Each
+   * value is from 0 (not there) to 1 (the full match). TypeScript has no type
+   * for a range of numbers, so `rate` and the predictions check the values, and
+   * throw a `RangeError` for a value that is not in the range.
+   */
   present?: number[][]
   tau?: number
   margin?: number

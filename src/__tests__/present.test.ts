@@ -136,6 +136,16 @@ describe('present', () => {
     expect(player).toStrictEqual(rating())
   })
 
+  it('gives all options but present and model to a custom model', () => {
+    const seen: unknown[] = []
+    const model: Model = (game, options = {}) => {
+      seen.push('model' in options, 'present' in options, options.beta, options.kappa)
+      return game.map((team) => [...team])
+    }
+    rate([[rating()], [rating()]], { model, present: [[1], [1]], beta: 3, kappa: 0.001 })
+    expect(seen).toStrictEqual([false, false, 3, 0.001])
+  })
+
   it('gives a finite result with a custom gamma', () => {
     const gamma: Gamma = (_c, k) => 1 / k
     rate(teams, { present, gamma })
