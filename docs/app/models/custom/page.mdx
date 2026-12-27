@@ -15,9 +15,8 @@ The package exports these types from its root:
 | ------------ | --------------------------------------------------- |
 | `Rating`     | `{ mu: number; sigma: number }`                     |
 | `Team`       | `Rating[]`                                          |
-| `ModelTeams` | The teams that a model gets. They are read-only.    |
 | `Options`    | The options object that `rate` takes                |
-| `Model`      | `(teams: ModelTeams, options?: Options) => Team[]`  |
+| `Model`      | `(teams: Team[], options?: Options) => Team[]`      |
 | `Gamma`      | `(c, k, mu, sigmaSq, team, rank) => number`         |
 
 ## What `rate` gives to a model
@@ -43,10 +42,8 @@ After the model returns, `rate` does these steps:
 
 1. It puts the teams back in the order that you gave them.
 2. It divides `mu` and `sigma` by `present`, if you set it.
-3. It applies `limitSigma`, if you set it.
-
-`rate` does not apply [`margin`](/tuning/margin). It sorts `options.score` in
-the same order as the teams, and the model uses it with `options.margin`.
+3. It applies [`margin`](/tuning/margin), if you set `score` and `margin`.
+4. It applies `limitSigma`, if you set it.
 
 Teams can have different sizes. For example, one player can play against a
 team of three. The model must return one team for each team that it gets, in
@@ -56,8 +53,7 @@ the input.
 
 **Do not change the teams or the ratings that the model gets.** Return new
 arrays and new rating objects. The caller can use the old ratings after
-`rate` returns. The `ModelTeams` type is read-only. Thus, TypeScript shows an
-error if your model changes a rating or an array that it gets.
+`rate` returns. TypeScript does not show an error if your model changes them.
 
 ## Change `gamma`
 

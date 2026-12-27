@@ -146,6 +146,17 @@ describe('present', () => {
     expect(seen).toStrictEqual([model, undefined, 3, 0.001])
   })
 
+  it('works with margin: a bigger win moves the players who were there, and not a player with 0', () => {
+    const pair = [[rating(), rating(), rating()], [rating()]]
+    const options = { score: [37, 12], present: [[1, 0.5, 0], [1]], tau: 0 }
+    const [[a1, b1, c1]] = rate(pair, options)
+    const [[a2, b2, c2]] = rate(pair, { ...options, margin: 10 })
+    const factor = 1 + Math.log1p(25 - 10)
+    expect(a2.mu - 25).toBeCloseTo(factor * (a1.mu - 25))
+    expect(b2.mu - 25).toBeCloseTo(factor * (b1.mu - 25))
+    expect([c1, c2]).toStrictEqual([rating(), rating()])
+  })
+
   it('gives a finite result with a custom gamma', () => {
     const gamma: Gamma = (_c, k) => 1 / k
     rate(teams, { present, gamma })

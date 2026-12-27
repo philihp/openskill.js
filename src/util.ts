@@ -1,12 +1,12 @@
 import { zip } from 'ramda'
 import constants from './constants'
-import { Rating, Options, Gamma, Rank, ModelTeams } from './types'
+import { Rating, Options, Gamma, Rank, Team } from './types'
 
 export type TeamMu = number
 
 export type TeamSigmaSq = number
 
-export type TeamRating = [TeamMu, TeamSigmaSq, readonly Rating[], Rank]
+export type TeamRating = [TeamMu, TeamSigmaSq, Team, Rank]
 
 export const sum = (a: number, b: number): number => a + b
 
@@ -81,7 +81,7 @@ type TeamSums = { mu: number; sigSq: number }
 // this is basically shared code, precomputed for every model
 const teamRating =
   (options: Options) =>
-  (game: ModelTeams): TeamRating[] => {
+  (game: Team[]): TeamRating[] => {
     const { Z, ALPHA, TARGET, BALANCE, KAPPA } = constants(options)
     const rank = rankings(game, options.rank)
     return game.map((team, i) => {
@@ -160,21 +160,16 @@ const utilC = (options: Options) => {
 /**
  * `sumQ[q]`: Plackett-Luce normalizer for team `q` — the sum of exp(μ_i / c)
  * over every team `i` whose rank is at or worse than team q's rank
- * (i.e. teams that placed equal or below q). Pass `mus` to use other team
- * mu values, such as the margin-adjusted values of Plackett-Luce.
+ * (i.e. teams that placed equal or below q).
  *
  * Reference: Weng & Lin (2011), Plackett-Luce derivation (sec. 3.2).
  */
-export const utilSumQ = (
-  teamRatings: TeamRating[],
-  c: number,
-  mus: number[] = teamRatings.map(([mu]) => mu)
-): number[] =>
+export const utilSumQ = (teamRatings: TeamRating[], c: number): number[] =>
   teamRatings.map(([_qMu, _qSigmaSq, _qTeam, qRank]) =>
-    teamRatings.reduce(
-      (acc, [_iMu, _iSigmaSq, _iTeam, iRank], i) => (iRank >= qRank ? acc + Math.exp(mus[i] / c) : acc),
-      0
-    )
+    teamRatings
+      .filter(([_iMu, _iSigmaSq, _iTeam, iRank]) => iRank >= qRank)
+      .map(([iMu, _iSigmaSq, _iTeam, _iRank]) => Math.exp(iMu / c))
+      .reduce(sum, 0)
   )
 
 /**
@@ -191,20 +186,14 @@ export const utilA = (teamRatings: TeamRating[]): number[] =>
   )
 
 // default to iSigma / c
-const defaultGamma: Gamma = (
-  c: number,
-  _k: number,
-  _mu: number,
-  sigmaSq: number,
-  _team: readonly Rating[],
-  _qRank: number
-) => Math.sqrt(sigmaSq) / c
+const defaultGamma: Gamma = (c: number, _k: number, _mu: number, sigmaSq: number, _team: Rating[], _qRank: number) =>
+  Math.sqrt(sigmaSq) / c
 
 export const gamma = (options: Options): Gamma => options.gamma ?? defaultGamma
 
 export type Util = {
   utilC: (teamRatings: TeamRating[]) => number
-  teamRating: (game: ModelTeams) => TeamRating[]
+  teamRating: (game: Team[]) => TeamRating[]
   gamma: Gamma
 }
 
