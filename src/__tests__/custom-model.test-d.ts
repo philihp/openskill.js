@@ -61,24 +61,14 @@ const builtIn: Model = plackettLuce
 // @ts-expect-error gamma returns a string
 const badGamma: Gamma = () => 'fast'
 
-// A Model must not change the ratings that it gets.
-const mutatesRating: Model = (teams) =>
-  teams.map((team) =>
-    team.map((player) => {
-      // @ts-expect-error the ratings that a model gets are read-only
-      player.mu += 1
-      return player
-    })
-  )
-
-// A Model must not change the arrays that it gets.
-const mutatesTeams: Model = (teams) => {
-  // @ts-expect-error the teams array that a model gets is read-only
-  teams.reverse()
-  // @ts-expect-error each team that a model gets is read-only
-  teams[0].push({ mu: 0, sigma: 1 })
-  return teams.map((team) => [...team])
-}
+// Models and gammas that declare their parameters, as with the types of 5.1.0,
+// must compile until the next major version. Read-only parameters in Model or
+// Gamma would refuse them.
+const declaredModel: Model = (teams: Rating[][], options?: Options): Rating[][] => plackettLuce(teams, options)
+const declaredGamma: Gamma = (c: number, k: number, _mu: number, _sigmaSq: number, team: Rating[], _qRank: number) =>
+  team.length / c / k
+const withDeclared = rate([[a], [b]], { model: declaredModel, gamma: declaredGamma })
+type _withDeclared = Expect<Equal<typeof withDeclared, [[Rating], [Rating]]>>
 
 // A Model must return teams of ratings.
 // @ts-expect-error model returns numbers, not teams
