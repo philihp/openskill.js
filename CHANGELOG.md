@@ -11,6 +11,29 @@
   individuals from paired comparisons](https://arxiv.org/abs/2612.04891).
   openskill.py does not have this option. `present` cannot be used together with
   `balance`. If you do not set `present`, the results do not change.
+- Adds the opt-in `pairwiseMargin` option. When you set it to `true`, `margin`
+  gives the same results as openskill.py 6.2.0, bit for bit. Each model then
+  uses the margin itself. When two teams have a score difference more than
+  `margin`, the Bradley-Terry and Thurstone-Mosteller models divide the
+  difference in `mu` between the teams by `log1p(difference / margin)`.
+  Plackett-Luce moves each team's `mu` by a part of the gap to its opponents.
+  When you do not set it, `rate` multiplies each change in `mu` by a factor
+  after the model, as before, so default outputs do not change. **The next major
+  version will make `pairwiseMargin: true` the default.**
+- Adds the opt-in `pairwiseBeta` option to `predictWin`, `predictDraw` and
+  `predictRank`. When you set `pairwiseBeta: true`, each comparison of two
+  teams uses `2 * beta ** 2`, as openskill.py does since 6.0.1, and the
+  results agree with openskill.py 6.2.0 to 14 decimal places. When you do not
+  set it, `predictWin` and `predictRank` use one `beta ** 2` for each team in
+  the game, and `predictDraw` uses one for each player, as before, so default
+  outputs do not change. The two methods give the same result for
+  `predictWin` with two teams and for `predictDraw` with two players. With
+  `pairwiseBeta`, teams with equal ratings also get the same placement from
+  `predictRank`. **The next major version will make `pairwiseBeta: true` the
+  default.**
+- Adds the `ModelTeams` type, a read-only type for the teams that a custom model
+  gets. Declare the parameter of your model with it, and TypeScript shows an
+  error if the model changes the teams.
 
 ## v5.1.0
 

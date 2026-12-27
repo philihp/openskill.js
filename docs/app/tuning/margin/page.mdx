@@ -39,3 +39,35 @@ Move the score difference across the margin to see the factor start.
 ```js
 rate(teams, { score: [37, 12], margin: 10 })
 ```
+
+## The openskill.py margin
+
+openskill.py uses `margin` in a different way. Set `pairwiseMargin: true` to
+get the same results as openskill.py. The next major version will make it the
+default.
+
+```js
+rate(teams, { score: [37, 12], margin: 10, pairwiseMargin: true })
+```
+
+The model then uses the margin itself. For each pair of teams with a score
+difference more than `margin`, it computes a divisor:
+`log1p(difference / margin)`. For all other pairs, the divisor is 1.
+
+- The Bradley-Terry and Thurstone-Mosteller models divide the difference in
+  `mu` between the two teams by the divisor. Then they compute the expected
+  result.
+- Plackett-Luce moves the `mu` of each team toward or away from the `mu` of
+  each opponent with a different score, by `divisor − 1` times the gap. It
+  uses the mean of these moves.
+
+Thus, the results are different from the default in these ways:
+
+- The margin has no effect on two teams with the same `mu`.
+- When the score difference is more than about 1.72 × `margin`, a favorite that
+  wins gets more `mu`, and an underdog that wins gets less.
+- When the score difference is between `margin` and about 1.72 × `margin`, the
+  effect is the opposite.
+- The margin is ignored when the number of scores is not the same as the number
+  of teams.
+- `sigma` can also change, because the expected result changes.

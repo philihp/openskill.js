@@ -15,6 +15,7 @@ The package exports these types from its root:
 | ------------ | --------------------------------------------------- |
 | `Rating`     | `{ mu: number; sigma: number }`                     |
 | `Team`       | `Rating[]`                                          |
+| `ModelTeams` | A read-only `Team[]`, for the teams that a model gets |
 | `Options`    | The options object that `rate` takes                |
 | `Model`      | `(teams: Team[], options?: Options) => Team[]`      |
 | `Gamma`      | `(c, k, mu, sigmaSq, team, rank) => number`         |
@@ -42,7 +43,10 @@ After the model returns, `rate` does these steps:
 
 1. It puts the teams back in the order that you gave them.
 2. It divides `mu` and `sigma` by `present`, if you set it.
-3. It applies [`margin`](/tuning/margin), if you set `score` and `margin`.
+3. It applies [`margin`](/tuning/margin), if you set `score` and `margin`. With
+   [`pairwiseMargin`](/tuning/margin#the-openskillpy-margin), it does not do
+   this. It sorts `options.score` in the same order as the teams, and the model
+   uses it.
 4. It applies `limitSigma`, if you set it.
 
 Teams can have different sizes. For example, one player can play against a
@@ -53,7 +57,8 @@ the input.
 
 **Do not change the teams or the ratings that the model gets.** Return new
 arrays and new rating objects. The caller can use the old ratings after
-`rate` returns. TypeScript does not show an error if your model changes them.
+`rate` returns. To let TypeScript check this, declare the parameter of your
+model as `teams: ModelTeams`. The `Model` type alone does not check it.
 
 ## Change `gamma`
 

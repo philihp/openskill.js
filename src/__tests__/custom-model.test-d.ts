@@ -4,7 +4,7 @@
 // it here too. `npm run typecheck` fails if the public types stop accepting it.
 import { mergeRight, sum } from 'ramda'
 import { rate, rating } from '../index'
-import type { Gamma, Model, Options, Rating } from '../index'
+import type { Gamma, Model, ModelTeams, Options, Rating } from '../index'
 import { plackettLuce } from '../models'
 
 type Expect<T extends true> = T
@@ -69,6 +69,15 @@ const declaredGamma: Gamma = (c: number, k: number, _mu: number, _sigmaSq: numbe
   team.length / c / k
 const withDeclared = rate([[a], [b]], { model: declaredModel, gamma: declaredGamma })
 type _withDeclared = Expect<Equal<typeof withDeclared, [[Rating], [Rating]]>>
+
+// ModelTeams is opt-in: with it, a model cannot change the teams that it gets.
+const readOnlyModel: Model = (teams: ModelTeams) => {
+  // @ts-expect-error the teams array is read-only
+  teams.reverse()
+  // @ts-expect-error each rating is read-only
+  teams[0][0].mu += 1
+  return teams.map((team) => [...team])
+}
 
 // A Model must return teams of ratings.
 // @ts-expect-error model returns numbers, not teams

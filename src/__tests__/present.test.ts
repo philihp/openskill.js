@@ -164,6 +164,19 @@ describe('present', () => {
       .forEach(({ mu, sigma }) => expect(Number.isFinite(mu) && Number.isFinite(sigma)).toBe(true))
   })
 
+  describe('predictions with pairwiseBeta', () => {
+    const game = [[rating({ mu: 30 }), rating()], [rating()], [rating({ mu: 20 })]]
+    const without = [[rating({ mu: 30 })], [rating()], [rating({ mu: 20 })]]
+    const options = { pairwiseBeta: true }
+    const absent = [[1, 0], [1], [1]]
+
+    it('leaves out a player with 0', () => {
+      expect(predictWin(game, { ...options, present: absent })).toStrictEqual(predictWin(without, options))
+      expect(predictDraw(game, { ...options, present: absent })).toStrictEqual(predictDraw(without, options))
+      expect(predictRank(game, { ...options, present: absent })).toStrictEqual(predictRank(without, options))
+    })
+  })
+
   describe('predictions', () => {
     const pair = [
       [rating(), rating()],

@@ -38,6 +38,7 @@ rate(
     rank?: number[]
     score?: number[]
     margin?: number
+    pairwiseMargin?: boolean
     weight?: number[][]
     weightBounds?: [number, number] | null
     present?: number[][]
@@ -101,7 +102,8 @@ When both `score` and `margin` are given, rating updates are amplified for
 wins by more than `margin` points. A 20-point blowout moves ratings more
 than a 1-point squeaker; the amplification grows logarithmically, so extreme
 blowouts don't produce runaway swings. Score gaps within the margin update
-as ordinary wins/losses.
+as ordinary wins/losses. Add `pairwiseMargin: true` to get the results of
+[openskill.py](/tuning/margin#the-openskillpy-margin) instead.
 
 ```js
 rate(
@@ -274,6 +276,17 @@ predictRank([[a1], [b1], [c1]])
 All three predictors accept the same hyperparameter options as `rate`
 (`mu`, `sigma`, `beta`, `balance`, …) so predictions stay consistent with
 however you rate.
+
+Set `pairwiseBeta: true` to get the same results as openskill.py 6.0.1 and
+later. Each comparison of two teams then uses `2 * beta ** 2`. Without it,
+`predictWin` and `predictRank` use one `beta ** 2` for each team in the game,
+and `predictDraw` uses one for each player, as in 5.x. The next major version
+will make `pairwiseBeta: true` the default. See
+[Predictions](/predictions#match-openskillpy-with-pairwisebeta).
+
+```js
+predictWin(teams, { pairwiseBeta: true })
+```
 
 ## Selecting a model
 
