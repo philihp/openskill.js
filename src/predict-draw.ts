@@ -1,10 +1,12 @@
 import { filter, head, map, range, reduce, xprod } from 'ramda'
 import constants from './constants'
 import util, { TeamRating } from './util'
+import { presentTeams } from './present'
 import { phiMajor, phiMajorInverse } from './statistics'
 import { Options, Team } from './types'
 
-const predictDraw = (teams: Team[], options: Options = {}): number => {
+const predictDraw = (allTeams: Team[], options: Options = {}): number => {
+  const teams = presentTeams(allTeams, options)
   const { teamRating } = util(options)
   const { BETASQ, BETA } = constants(options)
 

@@ -24,7 +24,7 @@ export const score = (q: number, i: number): number => {
 /**
  * Linearly rescale a vector into `[targetMin, targetMax]`, mapping the vector's
  * own minimum to `targetMin` and maximum to `targetMax`. Mirrors openskill.py's
- * `_normalize`, used to bound partial-play weights so only the *relative*
+ * `_normalize`, used to bound contribution weights so only the *relative*
  * differences within a team matter. A single-element vector maps to
  * `[targetMax]`; a vector whose values are all equal collapses to all
  * `targetMin` (since there is no relative difference to preserve).
@@ -40,7 +40,7 @@ export const normalize = (vector: number[], targetMin: number, targetMax: number
 
 /**
  * Apply a model's team-level `omega`/`delta` to a single player, scaled by a
- * partial-play `weight`. The weight amplifies the update when the team's omega
+ * contribution `weight`. The weight amplifies the update when the team's omega
  * is non-negative and damps it when negative (matching openskill.py's
  * asymmetric handling); a weight of `1` is a no-op. Shared by every Weng-Lin
  * model — they differ in how omega and delta are derived, not in how those map

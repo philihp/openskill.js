@@ -29,6 +29,7 @@ const tuning = [
   { title: 'z, alpha & target', href: '/tuning/ordinal' },
   { title: 'balance', href: '/tuning/balance' },
   { title: 'weight & weightBounds', href: '/tuning/weight' },
+  { title: 'present', href: '/tuning/present' },
   { title: 'margin', href: '/tuning/margin' },
   { title: 'windowSize', href: '/tuning/window-size' },
   { title: 'gamma', href: '/tuning/gamma' },
