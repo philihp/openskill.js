@@ -9,9 +9,7 @@ import { plackettLuce } from './models'
 
 const rate = <const T extends Teams>(teams: T, options: Options = {}): RateResult<T> => {
   const { LIMIT_SIGMA, TAU, WEIGHT_BOUNDS } = constants(options)
-  // the model gets modelOptions, without the two options that only rate uses. It
-  // must not apply present again, and it does not need to know which model it is
-  const { present, model = plackettLuce, ...modelOptions } = options
+  const { present, model = plackettLuce } = options
   checkPresent(teams, options)
 
   // tau adds an additive dynamics factor that keeps sigma from dropping too low,
@@ -47,7 +45,9 @@ const rate = <const T extends Teams>(teams: T, options: Options = {}): RateResul
   // openskill.py does, to scale the difference in mu between two teams.
   const orderedScore = options.score ? unwind(rank, options.score)[0] : undefined
   const newRatings = model(orderedTeams, {
-    ...modelOptions,
+    ...options,
+    // rate applies present before and after the model, so the model must not
+    present: undefined,
     rank: sortBy(identity, rank),
     score: orderedScore,
     weight: orderedWeight,

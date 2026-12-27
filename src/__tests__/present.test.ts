@@ -128,22 +128,22 @@ describe('present', () => {
   it('gives scaled players, and no present option, to a custom model', () => {
     const seen: unknown[] = []
     const model: Model = (game, options) => {
-      seen.push(game[0][1].mu, options && 'present' in options)
+      seen.push(game[0][1].mu, options?.present)
       return game.map((team) => team.map((player) => ({ ...player })))
     }
     const [[, player]] = rate([[rating(), rating()], [rating()]], { model, tau: 0, present: [[1, 0.5], [1]] })
-    expect(seen).toStrictEqual([12.5, false])
+    expect(seen).toStrictEqual([12.5, undefined])
     expect(player).toStrictEqual(rating())
   })
 
-  it('gives all options but present and model to a custom model', () => {
+  it('gives all options but present to a custom model', () => {
     const seen: unknown[] = []
     const model: Model = (game, options = {}) => {
-      seen.push('model' in options, 'present' in options, options.beta, options.kappa)
+      seen.push(options.model, options.present, options.beta, options.kappa)
       return game.map((team) => [...team])
     }
     rate([[rating()], [rating()]], { model, present: [[1], [1]], beta: 3, kappa: 0.001 })
-    expect(seen).toStrictEqual([false, false, 3, 0.001])
+    expect(seen).toStrictEqual([model, undefined, 3, 0.001])
   })
 
   it('gives a finite result with a custom gamma', () => {
