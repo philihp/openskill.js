@@ -43,11 +43,15 @@ const rate = <const T extends Teams>(teams: T, options: Options = {}): RateResul
   // reorder weights with the same rank permutation so they stay aligned with the
   // teams the model receives in rank-sorted order
   const orderedWeight = normalizedWeight ? unwind(rank, normalizedWeight)[0] : undefined
+  // with pairwiseMargin, the models use the scores, as openskill.py does, so
+  // reorder them the same way. Without it, the model gets them as in 5.1.0.
+  const orderedScore = options.pairwiseMargin && options.score ? unwind(rank, options.score)[0] : options.score
   const newRatings = model(orderedTeams, {
     ...options,
     // rate applies present before and after the model, so the model must not
     present: undefined,
     rank: sortBy(identity, rank),
+    score: orderedScore,
     weight: orderedWeight,
   })
   let reorderedTeams = leaveMatch(teams, unwind(tenet, newRatings)[0], present)
@@ -55,8 +59,8 @@ const rate = <const T extends Teams>(teams: T, options: Options = {}): RateResul
   // margin amplifies rating updates when scores are provided and a team's score differs
   // from opponents by more than the margin threshold. Larger victory margins yield
   // proportionally larger mu changes via log1p, while differences within the margin
-  // are treated as ordinary wins/losses.
-  if (options.score && options.margin) {
+  // are treated as ordinary wins/losses. With pairwiseMargin, the model already used it.
+  if (options.score && options.margin && !options.pairwiseMargin) {
     const scores = options.score
     const margin = options.margin
     reorderedTeams = reorderedTeams.map((team: Rating[], i: number) => {

@@ -16,6 +16,7 @@ export type Constants = {
   KAPPA: number
   WEIGHT_BOUNDS: [number, number] | null
   WINDOW_SIZE: number | undefined
+  PAIRWISE_BETA: boolean
 }
 
 const builder = (options: Options): Constants => {
@@ -23,7 +24,7 @@ const builder = (options: Options): Constants => {
   const { z = 3, mu = 25, epsilon = 0.1, alpha = 1, target = 0 } = options
   const { tau = 25 / 300, sigma = 25 / 3, beta = 25 / 6, limitSigma = false } = options
   const { balance = false, kappa = 0.0001, weightBounds = [1, 2] as [number, number] } = options
-  const { windowSize } = options
+  const { windowSize, pairwiseBeta = false } = options
   const betaSq = beta ** 2
 
   return {
@@ -44,6 +45,9 @@ const builder = (options: Options): Constants => {
     // undefined keeps the 5.x adjacent pairing in the partial models. A number
     // is truncated like openskill.py's int(window_size).
     WINDOW_SIZE: windowSize === undefined ? undefined : Math.trunc(windowSize),
+    // false keeps the 5.x scale of beta squared in the prediction functions.
+    // true uses openskill.py's 2 * beta ** 2 for each pair of teams.
+    PAIRWISE_BETA: pairwiseBeta,
   }
 }
 
